@@ -1,0 +1,104 @@
+spring boot
+
+@Component = "Hey Spring, this is my class,
+please create object and manage it!"
+
+
+@Service needs to be written ON the class itself
+But you don't have access to third party source code!
+
+Inject = "Give what is needed"
+Inject simply means — passing a dependency into a class instead of creating it inside
+
+example for injet
+🍕 Pizza Shop Example:
+
+You are a CHEF (OrderService)
+You need an OVEN (PaymentService) to cook
+
+❌ Without Inject:
+   Chef goes and BUILDS his own oven
+   = tightly coupled = bad!
+
+✅ With Inject:
+   Someone GIVES the oven to the Chef
+   Chef just uses it
+   = loosely coupled = good!
+
+
+@Autowired = "Hey Spring, please GIVE me the object I need!"
+
+🆚  @Component vs @Bean
+                                      @Component                             @Bean
+Used  on                             Class                                  Method 
+
+Who creates object?                  Spring automatically             You manually with new
+
+Used for                            Your own classes                   Third party classes 
+
+Needs                              @Configuration?                  ❌ No✅ Yes
+
+
+
+
+
+@Qualifier
+
+
+// When TWO beans of same type exist!
+@Component
+public class SMSNotification implements Notification {
+    public void send() { System.out.println("SMS sent!"); }
+}
+
+@Component
+public class EmailNotification implements Notification {
+    public void send() { System.out.println("Email sent!"); }
+}
+
+@Service
+public class OrderService {
+
+    // Tell Spring which one to use!
+    @Autowired
+    @Qualifier("emailNotification") // ✅ picks EmailNotification
+    private Notification notification;
+}
+
+@Primary
+
+// When TWO beans exist - mark one as default!
+@Component
+@Primary // ✅ This will be picked by default!
+public class EmailNotification implements Notification { }
+
+@Component
+public class SMSNotification implements Notification { }
+
+@Service
+public class OrderService {
+    @Autowired
+    private Notification notification; // Gets EmailNotification by default ✅
+}
+
+
+@Profile
+
+
+// Only runs in "dev" environment
+@Service
+@Profile("dev")
+public class DevPaymentService {
+    public void process() {
+        System.out.println("DEV payment!");
+    }
+}
+
+// Only runs in "prod" environment
+@Service
+@Profile("prod")
+public class ProdPaymentService {
+    public void process() {
+        System.out.println("REAL payment!");
+    }
+}
